@@ -42,7 +42,7 @@
   .specs b{color:var(--fg);font-weight:600}
 
   /* ---------- 作品网格 ---------- */
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:26px}
 
   .item{
     background:var(--card);border:1px solid var(--line);border-radius:14px;
@@ -164,6 +164,26 @@
           <li><b>几何描边</b>：Inverted Hull 外扩壳 + <code>CullMode = FRONT</code>，贴合模型但在硬边处断线</li>
           <li><b>后处理描边</b>：屏幕空间 Sobel（Compute Shader），描边粗细全局统一</li>
           <li><b>已知局限</b>：颜色梯度法在同色相邻面会丢边，业界用深度 / 法线 Sobel 解决</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 2D 物理 -->
+    <div class="item">
+      <div class="screen">
+        <div class="badge">Physics</div>
+        <video autoplay muted loop playsinline preload="metadata" poster="physics.jpg">
+          <source src="physics.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="body">
+        <h2>2D 刚体物理</h2>
+        <div class="sub">Rigid Body · 重力 / 碰撞 / 堆叠</div>
+        <ul>
+          <li><b>重力积分</b>：速度与位置逐帧更新，物体在重力场中自由下落</li>
+          <li><b>碰撞检测与响应</b>：球 — 球、球 — 地面接触判定，碰后修正速度与位置</li>
+          <li><b>堆叠稳定性</b>：19 个球体堆叠成稳定结构，不穿透、不抖动</li>
+          <li><b>实时性能</b>：引擎内单帧 <b>6.94 ms / 144 fps</b>（含物理与渲染）</li>
         </ul>
       </div>
     </div>
