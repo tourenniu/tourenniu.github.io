@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实时渲染作品集 · 孙沅桢</title>
+<style>
+  :root{
+    --bg:#0a0c10; --card:#12151b; --line:#232833; --fg:#e8ecf2;
+    --dim:#8b94a5; --accent:#5eead4; --accent2:#7dd3fc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg); line-height:1.7;
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:72px 28px 96px}
+
+  /* ---------- 头部 ---------- */
+  header{margin-bottom:64px}
+  .eyebrow{
+    display:inline-block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(94,234,212,.28);
+    padding:6px 14px;border-radius:999px;margin-bottom:22px;
+    background:rgba(94,234,212,.06);
+  }
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+  h1 span{
+    background:linear-gradient(100deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{margin-top:18px;color:var(--dim);max-width:660px;font-size:15.5px}
+
+  .specs{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;
+  }
+  .specs span{
+    font-size:12.5px;color:var(--dim);border:1px solid var(--line);
+    border-radius:6px;padding:6px 12px;background:var(--card);
+  }
+  .specs b{color:var(--fg);font-weight:600}
+
+  /* ---------- 作品网格 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:26px}
+
+  .item{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  }
+  .item:hover{
+    transform:translateY(-4px);
+    border-color:rgba(94,234,212,.42);
+    box-shadow:0 18px 44px -20px rgba(94,234,212,.35);
+  }
+  .screen{position:relative;aspect-ratio:16/9;background:#05070a;overflow:hidden}
+  .screen video{width:100%;height:100%;object-fit:cover;display:block}
+  .badge{
+    position:absolute;top:12px;left:12px;z-index:2;
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:#05070a;background:var(--accent);padding:4px 9px;border-radius:4px;font-weight:700;
+  }
+  .body{padding:22px 22px 26px}
+  .body h2{font-size:19px;font-weight:650;margin-bottom:6px}
+  .body .sub{font-size:12.5px;color:var(--accent2);letter-spacing:.04em;margin-bottom:16px}
+  ul{list-style:none;display:grid;gap:9px}
+  ul li{
+    font-size:13.5px;color:var(--dim);padding-left:18px;position:relative;
+  }
+  ul li::before{
+    content:"";position:absolute;left:0;top:.62em;width:7px;height:1px;
+    background:var(--accent);opacity:.7;
+  }
+  ul li b{color:var(--fg);font-weight:600}
+
+  /* ---------- 尾部 ---------- */
+  footer{
+    margin-top:76px;padding-top:30px;border-top:1px solid var(--line);
+    color:var(--dim);font-size:13px;display:flex;flex-wrap:wrap;
+    justify-content:space-between;gap:14px;
+  }
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .hint{
+    margin-top:34px;font-size:12.5px;color:#5f6879;
+    border-left:2px solid var(--line);padding-left:14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Realtime Rendering · TA</div>
+    <h1>用自建 DX12 引擎<br>实现的<span>实时渲染效果</span></h1>
+    <p class="lede">
+      以下效果均运行在自建的 DirectX 12 渲染工程上（C++17 / CMake / HLSL），
+      非游戏引擎插件或离线渲染。视频为引擎内实时截取。
+    </p>
+    <div class="specs">
+      <span>引擎 <b>DirectX 12</b></span>
+      <span>语言 <b>C++17 / CMake</b></span>
+      <span>规模 <b>约 1.5 万行</b></span>
+      <span>管线 <b>图形 + 计算</b></span>
+      <span>分辨率 <b>实时 60fps+</b></span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- 溶解 -->
+    <div class="item">
+      <div class="screen">
+        <div class="badge">Masked</div>
+        <video autoplay muted loop playsinline preload="metadata" poster="dissolve.jpg">
+          <source src="dissolve.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="body">
+        <h2>溶解消散</h2>
+        <div class="sub">Dissolve · Alpha Test</div>
+        <ul>
+          <li><b>程序化值噪声</b>：4 角 hash + smoothstep 双线性插值，不依赖噪声贴图资源</li>
+          <li><b>Alpha Test 丢弃</b>：<code>clip(noise − threshold)</code>，低于阈值的像素不写颜色与深度</li>
+          <li><b>边缘辉光</b>：提取"正在消失的窄带"，自发光叠加，背光面同样可见</li>
+          <li><b>性能</b>：约 15 条指令 + 1 次 clip，无额外 Pass</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 全息 -->
+    <div class="item">
+      <div class="screen">
+        <div class="badge">Additive</div>
+        <video autoplay muted loop playsinline preload="metadata" poster="hologram.jpg">
+          <source src="hologram.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="body">
+        <h2>菲涅尔全息</h2>
+        <div class="sub">Hologram · Additive Blend</div>
+        <ul>
+          <li><b>菲涅尔</b>：<code>1 − dot(N, V)</code>，正对相机透明、掠射边缘发亮</li>
+          <li><b>扫描线</b>：沿世界 Y 轴分布的正弦带，随时间向上流动</li>
+          <li><b>加色混合</b>：<code>Src = ONE, Dest = ONE</code>，屏幕结果 = 背景 + 输出</li>
+          <li><b>深度只测不写</b>：<code>DepthWriteMask = ZERO</code>，不遮挡后方物体</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 卡通 -->
+    <div class="item">
+      <div class="screen">
+        <div class="badge">Cel Shading</div>
+        <video autoplay muted loop playsinline preload="metadata" poster="toon.jpg">
+          <source src="toon.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="body">
+        <h2>卡通渲染</h2>
+        <div class="sub">Toon · 两种描边方案</div>
+        <ul>
+          <li><b>光照量化</b>：先算亮度 <code>0.299R+0.587G+0.114B</code>，量化后再乘回色相，避免逐通道量化丢色</li>
+          <li><b>几何描边</b>：Inverted Hull 外扩壳 + <code>CullMode = FRONT</code>，贴合模型但在硬边处断线</li>
+          <li><b>后处理描边</b>：屏幕空间 Sobel（Compute Shader），描边粗细全局统一</li>
+          <li><b>已知局限</b>：颜色梯度法在同色相邻面会丢边，业界用深度 / 法线 Sobel 解决</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="hint">
+    注：卡通场景刻意使用纯色材质而非照片纹理 —— 照片细节会盖住量化色块、并在 Sobel 中产生满屏噪点。
+    效果呈现依赖"材质与 shader 的配合"，不只是 shader 本身。
+  </p>
+
+  <footer>
+    <div>孙沅桢 · 实时渲染 / 仿真引擎</div>
+    <div>如需源码或更详细实现说明，欢迎联系</div>
+  </footer>
+
+</div>
+</body>
+</html>
